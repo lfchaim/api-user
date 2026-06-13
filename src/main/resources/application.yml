@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-user
+  # Perfil ativo padrao (pode ser sobrescrito via SPRING_PROFILES_ACTIVE)
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/apiuser}
+    username: ${SPRING_DATASOURCE_USERNAME:apiuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:apiuser}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      pool-name: ApiUserHikariPool
+  # Flyway para versionamento do banco de dados
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+# Configuracao do Swagger / OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+# Actuator (observabilidade)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+---
+# Perfil de desenvolvimento
+spring:
+  config:
+    activate:
+      on-profile: dev
+logging:
+  level:
+    root: INFO
+    com.example.apiuser: DEBUG
+
+---
+# Perfil de producao
+spring:
+  config:
+    activate:
+      on-profile: prod
+logging:
+  level:
+    root: WARN
+    com.example.apiuser: INFO

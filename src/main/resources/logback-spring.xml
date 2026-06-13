@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Inclui configuracoes padrao do Spring Boot (niveis, etc.) -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="api-user"/>
+
+    <!--
+        Appender de logs estruturados em JSON usando logstash-logback-encoder.
+        O LogstashEncoder inclui automaticamente o MDC (onde fica o correlationId),
+        garantindo a propagacao do Correlation ID em todos os logs.
+    -->
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>correlationId</includeMdcKeyName>
+            <customFields>{"aplicacao":"${appName}"}</customFields>
+            <fieldNames>
+                <timestamp>timestamp</timestamp>
+                <message>mensagem</message>
+                <logger>logger</logger>
+                <thread>thread</thread>
+                <level>nivel</level>
+            </fieldNames>
+        </encoder>
+    </appender>
+
+    <!-- Appender de console legivel (texto) para o perfil de desenvolvimento -->
+    <appender name="TEXT_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [correlationId=%X{correlationId}] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Perfil dev: logs legiveis em texto -->
+    <springProfile name="dev">
+        <root level="INFO">
+            <appender-ref ref="TEXT_CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <!-- Perfil prod (e demais): logs estruturados em JSON -->
+    <springProfile name="!dev">
+        <root level="INFO">
+            <appender-ref ref="JSON_CONSOLE"/>
+        </root>
+    </springProfile>
+
+</configuration>
